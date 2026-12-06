@@ -2,36 +2,21 @@
 //  UIImage+SFSymbol.swift
 //  SFSymbol
 //
-// Permission is hereby granted, free of charge, to any person obtaining a copy
-// of this software and associated documentation files (the "Software"), to deal
-// in the Software without restriction, including without limitation the rights
-// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-// copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
+//  SFSymbol is released under the MIT license. See LICENSE for details.
 //
-// The above copyright notice and this permission notice shall be included in
-// all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-// THE SOFTWARE.
 
-#if canImport(UIKit) || targetEnvironment(macCatalyst)
-    import UIKit
+#if canImport(UIKit)
+import UIKit
 
-    @available(iOS 13.0, *)
-    public extension UIImage {
-        convenience init?<T: RawRepresentable>(symbol: T) where T.RawValue == String {
-            self.init(systemName: symbol.rawValue)
-        }
-
-        convenience init?<T: RawRepresentable>(symbol: T, with configuration: Configuration) where T.RawValue == String {
-            self.init(systemName: symbol.rawValue, withConfiguration: configuration)
-        }
+public extension UIImage {
+    /// Creates an image of an SF Symbol, such as `UIImage(symbol: SFSymbol.airplane.departure)`.
+    convenience init?(symbol: some SymbolImage) {
+        self.init(systemName: symbol.rawValue)
     }
 
+    /// Creates an image of an SF Symbol with a symbol configuration.
+    convenience init?(symbol: some SymbolImage, configuration: UIImage.Configuration?) {
+        self.init(systemName: symbol.rawValue, withConfiguration: configuration)
+    }
+}
 #endif

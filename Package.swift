@@ -1,24 +1,21 @@
-// swift-tools-version: 6.0
-// The swift-tools-version declares the minimum version of Swift required to build this package.
+// swift-tools-version: 6.1
+// Swift 6.1 is required for key paths to static members, which family roots such as
+// `SFSymbol.airplane.departure` use to forward to their members.
 
 import PackageDescription
 
 let package = Package(
     name: "SFSymbol",
     platforms: [
-        .macOS(.v11), .iOS(.v15), .tvOS(.v15), .watchOS(.v6),
+        .iOS(.v15), .macOS(.v11), .tvOS(.v15), .watchOS(.v6), .visionOS(.v1),
     ],
     products: [
-        .library(
-            name: "SFSymbol",
-            targets: ["SFSymbol"]
-        ),
+        .library(name: "SFSymbol", targets: ["SFSymbol"]),
     ],
-    dependencies: [],
     targets: [
         .target(
             name: "SFSymbol",
-            dependencies: []
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "SFSymbolTests",

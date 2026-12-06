@@ -1,17 +1,49 @@
-name: Xcode build smoke test
-run-name: Build smoke test by ${{ github.actor }}
+name: Build and test
+run-name: Build and test by ${{ github.actor }}
 on:
   pull_request:
     branches: [ "main" ]
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  smoke_test_build:
-    name: Smoke Test (Build only)
-    runs-on: macos-14
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_16.app 
+  test:
+    name: Build and test (macOS)
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Select the newest stable Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          swift --version
       - name: Build
-        run: xcodebuild -scheme SFSymbol -target SFSymbol
+        run: swift build
       - name: Test
-        run: xcodebuild test -scheme SFSymbol -target SFSymbolTests
+        run: swift test
+
+  platforms:
+    name: Build (${{ matrix.platform }})
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [iOS, tvOS, watchOS, visionOS]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest stable Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          swift --version
+      - name: Build
+        run: xcodebuild -scheme SFSymbol -destination "generic/platform=${{ matrix.platform }}" build -quiet
